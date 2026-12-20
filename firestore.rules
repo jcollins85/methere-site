@@ -1,0 +1,34 @@
+// Firestore rules for eraone-methere. The ONLY collection is `shares`: one
+// document per "share by link" from the MetHere app (src/utils/shareStore.ts
+// in the app repo). A document holds a JSON string of the shared people and
+// spots.
+//
+// Until 2026-12-19 these rules lived only in the Firebase console. They are in
+// this repo now so a change is reviewed like any other, and so the published
+// rules can be compared with this file.
+//
+// Publish with:  firebase deploy --only firestore:rules
+// (never a bare `firebase deploy` unless the website is meant to go out too).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /shares/{shareId} {
+      // Anyone may create a share: the app has no accounts. The size limit
+      // keeps a share small (larger ones fall back to a file in the app).
+      allow create: if request.resource.data.payload is string
+                    && request.resource.data.payload.size() < 10000;
+
+      // GET, not READ (changed 2026-12-19, Julian's yes).
+      // `read` means both `get` (fetch ONE share whose id you know, which is
+      // what a share link does) and `list` (ask for EVERY share). With
+      // `allow read: if true` anyone holding the app's public Firebase config
+      // could list all shares: names, notes and spot coordinates. The app and
+      // the website only ever fetch by id, so `get` keeps every link working
+      // and shuts listing off. Do not widen this back to `read`.
+      allow get: if true;
+
+      // No update and no delete rule: a share cannot be changed or removed by
+      // a client. (Shares also never expire yet: an expiry is a separate,
+      // open decision. See the 3.0 checklist in the app repo.)
+    }
+  }
+}
