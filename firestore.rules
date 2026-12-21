@@ -1,7 +1,9 @@
 // Firestore rules for eraone-methere. The ONLY collection is `shares`: one
 // document per "share by link" from the MetHere app (src/utils/shareStore.ts
-// in the app repo). A document holds a JSON string of the shared people and
-// spots.
+// in the app repo). A document holds the shared people and spots as one
+// string: encrypted on the phone since app 3.0 ("e1." + base64url text, the
+// key travels only in the link and never reaches this project), readable JSON
+// from app 2.x.
 //
 // Until 2026-12-19 these rules lived only in the Firebase console. They are in
 // this repo now so a change is reviewed like any other, and so the published
@@ -12,10 +14,26 @@
 service cloud.firestore {
   match /databases/{database}/documents {
     match /shares/{shareId} {
-      // Anyone may create a share: the app has no accounts. The size limit
-      // keeps a share small (larger ones fall back to a file in the app).
-      allow create: if request.resource.data.payload is string
-                    && request.resource.data.payload.size() < 10000;
+      // Anyone may create a share: the app has no accounts. Three checks:
+      //
+      // 1. ONLY `payload` and `createdAt`, both present. Without this anyone
+      //    holding the app's public Firebase config could park arbitrary
+      //    fields here (up to Firestore's 1 MiB per document).
+      // 2. `createdAt` is the server's own time for this write (the app sends
+      //    serverTimestamp(), and has since 2.0). A client cannot pick the
+      //    date or leave it out. The planned 30-day expiry deletes by this
+      //    field, and Firestore's TTL skips a document whose field is missing
+      //    or not a timestamp: without this check a write could dodge expiry.
+      // 3. Size. Raised from 10,000 to 100,000 on 2026-12-21: encrypting adds
+      //    a third to the text, so 10,000 left room for about 7,400 bytes of
+      //    people and notes and a spot shared with ~15 people fell back to a
+      //    file. The app's own limit (SHARE_SERVER_PAYLOAD_LIMIT in
+      //    src/utils/shareLink.ts) must never be HIGHER than this number.
+      allow create: if request.resource.data.keys().hasOnly(['payload', 'createdAt'])
+                    && request.resource.data.keys().hasAll(['payload', 'createdAt'])
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.payload is string
+                    && request.resource.data.payload.size() < 100000;
 
       // GET, not READ (changed 2026-12-19, Julian's yes).
       // `read` means both `get` (fetch ONE share whose id you know, which is
