@@ -42,6 +42,12 @@ const STATIC = [
   'og-image.png',
   'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png',
   'android-chrome-192.png', 'android-chrome-512.png',
+  // The app-link file (apple-app-site-association). iOS reads it to learn
+  // that methere.app/s/* links belong to the MetHere app. Without it in
+  // dist/, Firebase Hosting serves an EMPTY generated file and every share
+  // link opens the web page instead of the app (found 2026-12-20; it had
+  // been missing since the site moved to dist/ on 2026-03-18).
+  '.well-known',
 ];
 function copyRecursive(src, dest) {
   if (fs.statSync(src).isDirectory()) {
