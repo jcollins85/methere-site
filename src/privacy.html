@@ -43,9 +43,9 @@
       <main>
         <section class="section panel utility-hero reveal" data-delay="80ms">
           <p class="eyebrow">Privacy Policy</p>
-          <h1>Your data stays on your device.</h1>
+          <h1>Your data stays on your device unless you share it.</h1>
           <div class="legal-meta">
-            <p><span class="badge">Effective date</span> April 29, 2026</p>
+            <p><span class="badge">Effective date</span> December 21, 2026</p>
             <p><strong>Owner/Operator:</strong> Julian Collins (Ontario, Canada)</p>
             <p><strong>Contact:</strong> <a href="mailto:support@methere.app" data-analytics-event="support_email_click" data-analytics-placement="privacy-meta">support@methere.app</a></p>
           </div>
@@ -54,8 +54,8 @@
             <h2>Overview</h2>
             <p>
               MetHere is a local-first iOS app. The people, places, tags, and notes you add are stored on your device.
-              We do not operate a backend for your content. Some data is sent to third-party services
-              for analytics, crash reporting, and purchases, and to Apple system services to provide core functionality
+              We do not keep your content on a server, except what you choose to share by link (see “Share links” below).
+              Some data is sent to third-party services for analytics, crash reporting, and purchases, and to Apple system services to provide core functionality
               (maps, iCloud, location, notifications, microphone, speech recognition, camera, Photos, and StoreKit).
             </p>
 
@@ -63,7 +63,7 @@
             <ul>
               <li>We do not require accounts</li>
               <li>We do not access your contacts or call logs</li>
-              <li>Photos you choose to take or attach stay on your device with your other app data</li>
+              <li>Photos you choose to take or attach stay on your device with your other app data, unless you export a backup, which includes them</li>
               <li>We do not sell your data and do not use it for advertising</li>
               <li>We do not track you across apps or websites owned by other companies</li>
               <li>We do not display ads in MetHere</li>
@@ -85,7 +85,8 @@
               <li><strong>Precise location</strong> when you capture a place pin or use place search (if you grant permission)</li>
               <li><strong>Background location</strong> if you enable nearby place alerts (geofencing — set to Always)</li>
               <li>Place coordinates and optional timestamps are stored on your device. Proximity alerts are evaluated on your device — your location is not sent to us to power them</li>
-              <li>The one time place coordinates leave your device is when you choose to share: the coordinates of any place attached to the people you share are included in the share-link payload (see "Share links" above)</li>
+              <li>Apart from Apple Maps (next point), spot coordinates leave your device only when you share or back up: a share (by link, QR code, or file) includes the coordinates of the spots attached to the people in it (see “Share links” below), and a backup file includes all of them</li>
+              <li>Place search and maps use Apple Maps (MapKit): your searches, and the area a map shows, go to Apple to get results and map images</li>
             </ul>
             <p>
               MetHere does not transmit your precise location coordinates for advertising or cross-app tracking.
@@ -107,15 +108,20 @@
 
             <h3>Share links (Firebase Firestore)</h3>
             <p>
-              MetHere stays on your device — with one exception you control. When you tap Share to send someone a
-              share link, the people you selected for that share are uploaded to a Firebase Firestore document so the
-              link's recipient can open it. Only what you explicitly chose to share is uploaded.
+              Share links are the one time MetHere uploads your content, and only when you choose to. When you share
+              by link, MetHere encrypts what you're sharing on your phone, then uploads the encrypted copy to Google Firebase Firestore
+              so the person you send the link to can open it. The key that unlocks it is part of the link itself (the
+              part after the “#”) and is never sent to our server, so we can't read what you shared. Anyone who has the
+              full link can. Only what you explicitly chose to share is uploaded.
             </p>
             <ul>
-              <li>The uploaded payload includes, for each person you shared: their name, position, the date you met, and your notes about them</li>
-              <li>It also includes, for any place attached to those people: the place name, your nickname for it, its label, and its coordinates</li>
-              <li>It does not include your encounter history, your photos, your tags, or anyone you did not select for that share</li>
-              <li>Anyone with the share link can open and read that document — that is how sharing works. Share links are short-lived and are not tied to your identity</li>
+              <li>A share includes, for each person in it: their name, position, the date you met, when you added and last edited them, and the spot you saved them at. It includes your notes about them only if you turn on “Include my notes”, which is off each time you share</li>
+              <li>For each of those spots, it includes the spot's name, its address label, and its coordinates. Your private nickname for a spot is never sent</li>
+              <li>It also includes your name, if you type it in “Your name (optional)”, and the time you shared</li>
+              <li>It does not include your encounter history, your photos, your tags, or anyone outside that share. Sharing a spot includes everyone you've saved at it</li>
+              <li>Sharing by QR code or by file uploads nothing. The QR code or the file carries the share itself, unencrypted, to whoever you show or send it to</li>
+              <li>Shares are not tied to an account, since MetHere has none. We keep what a share link uploads on our server until we delete it, and we may remove older shares, which stops their links from opening</li>
+              <li>Share links made with versions of MetHere before 3.0 were uploaded without this encryption</li>
               <li>If you never use the Share feature, none of your people or place data is ever uploaded</li>
             </ul>
 
@@ -126,10 +132,10 @@
               purchases, proximity alerts, and similar interactions.
             </p>
             <ul>
-              <li>Event parameters are limited to internal UUIDs (such as a venue ID), enum values (such as a venue type), counts, booleans, durations, and timing buckets</li>
-              <li>We do not send the names, notes, tags, or addresses you enter to analytics. This is enforced by an automated check that runs on every code change and blocks any commit that would violate this rule</li>
+              <li>Event parameters are limited to enum values (such as a spot type), counts, booleans, durations, and coarse buckets</li>
+              <li>We do not send the names, notes, tags, addresses, or anything else you type to analytics. Analytics never includes the IDs of the people, spots, or tags you save, or exact times</li>
               <li>TelemetryDeck does not use cookies, IDFA, or device fingerprinting. Each device is represented by an anonymous hashed identifier that cannot be linked back to you</li>
-              <li>Analytics may include coarse, non-identifying user properties such as your free/Pro tier, install week, and bucketed counts of people and places, used for cohort analysis</li>
+              <li>Analytics may include coarse, non-identifying user properties such as your free or Pro plan, install week, iOS major version, build channel (App Store or TestFlight), and bucketed counts of people and spots, used for cohort analysis</li>
             </ul>
             <p>
               We do not display ads in MetHere and do not use analytics data for advertising. TelemetryDeck processes
@@ -156,10 +162,10 @@
 
             <h3>Crash reporting and performance monitoring (Sentry)</h3>
             <p>
-              MetHere uses <strong>Sentry</strong> to monitor app stability and diagnose crashes. If the app crashes or
-              hits an unhandled error, diagnostic information may be sent to Sentry, including device model, operating
-              system version, app version, a stack trace of the failure, and breadcrumbs of recent UI interactions and
-              network requests leading up to the error.
+              MetHere uses <strong>Sentry</strong> to monitor app stability and diagnose crashes. If the app crashes,
+              hits an unhandled error, or a step such as a backup, restore, or purchase fails, diagnostic information
+              may be sent to Sentry, including device model, operating system version, app version, a stack trace of
+              the failure, and breadcrumbs of recent network requests leading up to the error.
             </p>
             <p>
               Sentry also collects a small sample of performance data — measurements like app launch time, screen
@@ -168,7 +174,8 @@
             </p>
             <ul>
               <li>Crash and performance reports help us fix bugs and keep the app fast and reliable</li>
-              <li>We do not send the names, notes, tags, or addresses you enter to Sentry. Breadcrumbs capture the type of action (such as "venue added" or "paywall opened"), not the text you typed</li>
+              <li>We do not send the names, notes, tags, or addresses you enter to Sentry. On the app's screens, breadcrumbs don't record your taps or the app's log messages, and web addresses in them are cut before any query string</li>
+              <li>Some reports aren't crashes. When a backup, restore, or purchase step fails, the report carries which step failed and an error type or code, sometimes with a rough count range, never your content. If iOS clears MetHere's stored data, the app sends one report the next time it opens, carrying only a rough range for how many people you had saved (for example, “10-49”)</li>
               <li>Crash and performance data may be associated with a device or app instance identifier</li>
             </ul>
             <p>
@@ -176,17 +183,19 @@
               and is used solely to improve the stability and performance of MetHere.
             </p>
 
-            <h3>Purchases and Subscriptions (RevenueCat + Apple)</h3>
+            <h3>Purchases (RevenueCat + Apple)</h3>
             <p>
-              MetHere offers Pro access via monthly subscription ($3.99/mo), annual subscription ($14.99/yr),
-              or a one-time lifetime purchase ($29.99). Subscriptions include a 14-day free trial and auto-renew
-              unless cancelled at least 24 hours before the end of the current period via your Apple ID Account Settings.
+              MetHere sells one thing: MetHere Pro, a one-time purchase. In the US it costs $9.99. Elsewhere, the App
+              Store shows the price in your own currency, and that's what you're charged. MetHere no longer offers new
+              subscriptions or free trials. If you subscribed monthly or annually before MetHere 3.0, that subscription
+              keeps running under Apple's terms until you cancel it.
             </p>
             <p>
-              Purchases are processed by Apple and validated with RevenueCat. We receive entitlement and
-              subscription status information (for example: Pro/free status, plan type, trial status, and expiration date).
-              We do not receive your full payment details. RevenueCat and Apple may process device identifiers,
-              transaction identifiers, and subscription lifecycle events to validate purchases, manage renewals,
+              Purchases are made through Apple's In-App Purchase. RevenueCat tells the app whether you have Pro, using
+              an anonymous ID with no name, email, or account behind it. We receive purchase status information (for
+              example, whether Pro is active and, for a subscription bought before MetHere 3.0, its plan type and
+              expiration date). We do not receive your full payment details. RevenueCat and Apple may process device
+              identifiers, transaction identifiers, and subscription lifecycle events to validate purchases, manage renewals,
               and restore access.
             </p>
 
@@ -207,10 +216,10 @@
             <ul>
               <li><strong>TelemetryDeck</strong> for privacy-first app usage analytics</li>
               <li><strong>Google Analytics (Google)</strong> for website analytics on methere.app</li>
-              <li><strong>Sentry</strong> for crash reporting and unhandled error diagnostics</li>
-              <li><strong>Firebase Firestore (Google)</strong> for short-lived share-link delivery (only when you choose to share contacts with someone)</li>
+              <li><strong>Sentry</strong> for crash reporting and error diagnostics</li>
+              <li><strong>Firebase Firestore (Google)</strong> for share-link delivery (only when you choose to share people or a spot by link)</li>
               <li><strong>RevenueCat and Apple</strong> for purchases and Pro access validation</li>
-              <li><strong>Apple MapKit</strong> for place search and map snapshots</li>
+              <li><strong>Apple MapKit</strong> for place search, maps, and map snapshots</li>
               <li><strong>Apple iCloud Drive</strong> for backups you choose to export and save there</li>
               <li><strong>Apple StoreKit</strong> for in-app review prompts</li>
               <li><strong>Apple system services</strong> for location, notifications, microphone, speech recognition, camera, and Photos</li>
@@ -221,8 +230,10 @@
 
             <h2>Data Storage and Retention</h2>
             <ul>
-              <li>Your people and place data is stored locally on your device. With Pro, you can export a backup file at any time and save it to iCloud Drive, Files, or another destination of your choice</li>
-              <li>You can reset the app from Settings to delete all local data on this device</li>
+              <li>Your people and spot data is stored locally on your device. Backups are free: you can export a backup file at any time and save or send it wherever you choose through the iOS share sheet, such as iCloud Drive or Files. A backup is a plain, unencrypted file, and MetHere does not upload it. With Pro, you can also export your people as a spreadsheet (CSV) file</li>
+              <li>MetHere also keeps a working copy of your latest backup file on your device, and before a restore replaces your lists, it saves a copy of the lists being replaced</li>
+              <li>You can use “Erase everything” in Settings to delete your people, spots, tags, notes, and photos on this device, along with those copies. It keeps your Pro purchase, most app settings (such as your theme), and the anonymous analytics ID</li>
+              <li>We keep what a share link uploads on our server until we delete it (see “Share links” above)</li>
               <li>If you saved an exported backup to iCloud Drive, that file persists after you uninstall MetHere — you can delete it manually from the Files app or iCloud.com</li>
               <li>Analytics data is retained by TelemetryDeck according to its privacy policy. Crash reporting data is retained by Sentry according to its privacy policy</li>
             </ul>
@@ -230,7 +241,7 @@
             <h2>Your Choices and Controls</h2>
             <ul>
               <li>You can disable permissions (location, notifications, microphone, camera, photos) at any time in iOS Settings</li>
-              <li>You can reset the app to remove all local data on this device</li>
+              <li>You can use “Erase everything” to remove your people, spots, tags, notes, and photos from this device</li>
               <li>You can delete exported backup files from Files / iCloud Drive at any time</li>
               <li>You can change your website analytics choice at any time using the Privacy choices button on the site</li>
               <li>You can request help with deletion of analytics or crash data associated with your device by contacting us</li>
